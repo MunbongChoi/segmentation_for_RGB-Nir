@@ -1,0 +1,51 @@
+seed: 42
+device: auto
+output_dir: runs/spacenet_rgbnir_maskrcnn
+
+data:
+  # CSV columns: image_path,label_path,split,dataset
+  manifest: data/manifest.csv
+  train_split: train
+  val_split: val
+  num_workers: 4
+  batch_size: 2
+  # SpaceNet PS-RGBN TIF band order is B,G,R,N. Read as R,G,B,N for ImageNet-pretrained backbones.
+  # Python-style zero-based indices: B=0, G=1, R=2, N=3.
+  channel_indices: [2, 1, 0, 3]
+  scale_divisor: 255.0
+  image_mean: [0.485, 0.456, 0.406, 0.45]
+  image_std: [0.229, 0.224, 0.225, 0.225]
+  min_mask_area: 4
+  all_touched: false
+  csv_geometry_column: auto
+  augment:
+    horizontal_flip_prob: 0.5
+    vertical_flip_prob: 0.5
+
+model:
+  name: maskrcnn_resnet50_fpn
+  num_classes: 2
+  pretrained: true
+  trainable_backbone_layers: 3
+  min_size: 512
+  max_size: 1024
+  box_score_thresh: 0.05
+
+train:
+  epochs: 20
+  lr: 0.005
+  momentum: 0.9
+  weight_decay: 0.0005
+  step_size: 8
+  gamma: 0.1
+  amp: true
+  log_interval: 20
+  save_interval: 1
+
+predict:
+  score_threshold: 0.5
+  mask_threshold: 0.5
+
+eval:
+  iou_thresholds: [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  output_dir: runs/eval
